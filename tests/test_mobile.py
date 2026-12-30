@@ -81,3 +81,15 @@ if __name__ == '__main__':
     test_touch_controls_fit_portrait_and_landscape()
     test_disabled_by_default_is_noop()
     print('passed')
+
+
+def test_multitouch_coordinate_normalization():
+    assert mobile._touch_coordinates(0, 0, 100, 200) == (0.0, 0.0)
+    assert mobile._touch_coordinates(50, 100, 100, 200) == (.5, .5)
+    assert mobile._touch_coordinates(120, -10, 100, 200) == (1.0, 0.0)
+    try:
+        mobile._touch_coordinates(1, 1, 0, 200)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('expected ValueError for invalid window dimensions')

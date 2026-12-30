@@ -9,7 +9,7 @@ An easy to use game engine/framework for python.
 [![Trailer](/docs/ursina_trailer_preview.webp)](https://youtu.be/j71j88oCTNo)
 
 ## Getting Started
-1) Install [Python 3.10 or newer.](https://www.python.org/downloads/release/python-3100)
+1) Install [Python 3.12 or newer.](https://www.python.org/downloads/)
 
 2) Open cmd/terminal and type:
 
@@ -52,7 +52,7 @@ Where 3.xx is the version you want to target.
 
 
 ## Dependencies
-  * python 3.10+
+  * python 3.12+
   * panda3d
   * pillow, for texture manipulation
   * psd-tools, for converting .psd files
@@ -83,6 +83,7 @@ app.run()                       # opens a window and starts the game.
 * [Minecraft Clone](https://pokepetter.github.io/ursina/minecraft_clone.html)
 
 * [Platformer Game](https://pokepetter.github.io/ursina/platformer.html)
+* [Experimental Android/Termux touch input](docs/android_termux.md)
 
 There are other examples in [the samples folder](https://github.com/pokepetter/ursina/tree/master/samples), or in [samples website](https://pokepetter.github.io/ursina/samples.html)
 

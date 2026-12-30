@@ -275,7 +275,13 @@ def touch_controls(jump_key='space', multitouch=False):
             self._joystick_active = False
             self._jump_active = False
             self._held_keys = set()
-            self._touch = Multitouch() if multitouch else None
+            self._touch = None
+            if multitouch:
+                try:
+                    self._touch = Multitouch()
+                except (OSError, RuntimeError) as error:
+                    from ursina.string_utilities import print_warning
+                    print_warning(f'multitouch unavailable; using single-pointer input: {error}')
             self._fingers = {}
 
             self.joystick = Button(

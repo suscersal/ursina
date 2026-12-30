@@ -16,8 +16,10 @@ from ursina import mobile
 app = Ursina()
 mobile.enabled = True
 mobile.virtual_keys(['escape', 'space', 'w', 'a', 's', 'd'])
-# Alternatively:
+# Or use a joystick and jump button:
 # mobile.touch_controls()
+# On Linux/X11 with XInput2 2.2+, opt into simultaneous touches:
+# mobile.touch_controls(multitouch=True)
 app.run()
 ```
 

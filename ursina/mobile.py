@@ -257,12 +257,10 @@ def virtual_keys(keys=None, frac=.16):
 
 
 def touch_controls(jump_key='space', multitouch=False):
-    """Create a simple on-screen joystick and a hold-to-jump button.
+    """Create an on-screen joystick and jump button.
 
-    The controls are overlaid on the game view and use normal Ursina UI
-    entities. Only one pointer is supported, matching the single-pointer
-    mouse input exposed by common Android/X11 setups. Does nothing unless
-    touch mode is enabled.
+    Set ``multitouch=True`` to use the optional Linux/X11 XInput2 backend.
+    The default uses Ursina's regular single-pointer mouse input.
     """
     if not enabled:
         return None
@@ -420,6 +418,8 @@ def touch_controls(jump_key='space', multitouch=False):
                 self._set_key(key, False)
             self._jump_active = False
             self._fingers.clear()
+
+        def on_destroy(self):
             if self._touch:
                 self._touch.close()
 

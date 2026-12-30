@@ -256,7 +256,7 @@ def virtual_keys(keys=None, frac=.16):
     return group
 
 
-def touch_controls(jump_key='space'):
+def touch_controls(jump_key='space', multitouch=False):
     """Create a simple on-screen joystick and a hold-to-jump button.
 
     The controls are overlaid on the game view and use normal Ursina UI
@@ -277,6 +277,8 @@ def touch_controls(jump_key='space'):
             self._joystick_active = False
             self._jump_active = False
             self._held_keys = set()
+            self._touch = Multitouch() if multitouch else None
+            self._fingers = {}
 
             self.joystick = Button(
                 parent=self,
@@ -323,6 +325,8 @@ def touch_controls(jump_key='space'):
                 self._set_key(key, False)
 
         def input(self, event):
+            if self._touch:
+                return  # the emulated mouse would duplicate the first finger
             if event == 'left mouse down':
                 if self.joystick.hovered:
                     self._joystick_active = True
@@ -337,6 +341,11 @@ def touch_controls(jump_key='space'):
                     self._jump_active = False
 
         def update(self):
+            if self._touch:
+                for event in self._touch.poll():
+                    self._handle_touch(event)
+                return
+
             if not self._joystick_active or not mouse.left:
                 self._release_directions()
                 self.knob.position = (0, 0, -.02)
@@ -366,12 +375,53 @@ def touch_controls(jump_key='space'):
             for key, down in directions.items():
                 self._set_key(key, down)
 
+        def _handle_touch(self, event):
+            x = (event.x - .5) * window.aspect_ratio
+            y = .5 - event.y
+            if event.type == 'begin':
+                if (Vec2(x, y) - Vec2(self.joystick.x, self.joystick.y)).length() <= self.joystick.scale_x / 2:
+                    self._fingers[event.id] = 'joystick'
+                elif (Vec2(x, y) - Vec2(self.jump_button.x, self.jump_button.y)).length() <= self.jump_button.scale_x / 2:
+                    self._fingers[event.id] = 'jump'
+                    self._set_key(jump_key, True)
+
+            control = self._fingers.get(event.id)
+            if control is None:
+                return
+            if event.type == 'end':
+                del self._fingers[event.id]
+                if control == 'jump' and 'jump' not in self._fingers.values():
+                    self._set_key(jump_key, False)
+                elif control == 'joystick' and 'joystick' not in self._fingers.values():
+                    self._joystick_active = False
+                    self._release_directions()
+                    self.knob.position = (0, 0, -.02)
+            elif control == 'joystick':
+                self._joystick_active = True
+                self._move_joystick(x, y)
+
+        def _move_joystick(self, x, y):
+            offset = Vec2(x - self.joystick.x, y - self.joystick.y)
+            radius = min(self.joystick.scale_x, self.joystick.scale_y) * .5
+            if offset.length() > radius:
+                offset = offset.normalized() * radius
+            self.knob.position = (offset.x / self.joystick.scale_x, offset.y / self.joystick.scale_y, -.02)
+            threshold = radius * .25
+            for key, down in {
+                'w': offset.y > threshold, 's': offset.y < -threshold,
+                'a': offset.x < -threshold, 'd': offset.x > threshold,
+            }.items():
+                self._set_key(key, down)
+
         def on_disable(self):
             self._joystick_active = False
             self._release_directions()
             for key in tuple(self._held_keys):
                 self._set_key(key, False)
             self._jump_active = False
+            self._fingers.clear()
+            if self._touch:
+                self._touch.close()
 
     return TouchControls()
 

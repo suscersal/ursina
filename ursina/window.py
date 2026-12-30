@@ -1,7 +1,11 @@
 import sys
 
 from panda3d.core import WindowProperties, loadPrcFileData
-from screeninfo import get_monitors
+try:
+    from screeninfo import get_monitors
+except ImportError:  # screeninfo is optional on constrained platforms
+    def get_monitors():
+        return []
 
 from ursina import application, color, input_handler
 from ursina.scripts.property_generator import generate_properties_for_class
